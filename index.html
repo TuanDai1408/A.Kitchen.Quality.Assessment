@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/jpeg" href="logo_akitchen.jpg">
+  <title>Dashboard Đánh Giá Chất Lượng Suất Ăn — A.Kitchen</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <!-- LOADING OVERLAY -->
+  <div id="loading-overlay" class="loading-overlay active">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <p>Đang tải dữ liệu đánh giá...</p>
+    </div>
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div id="empty-state" class="empty-state" style="display:none;">
+    <div class="empty-icon">📋</div>
+    <h2>Chưa có dữ liệu đánh giá</h2>
+    <p id="empty-message">Hãy gửi khảo sát qua Google Form để bắt đầu thu thập dữ liệu.</p>
+    <button class="btn-primary" onclick="loadData(true)">🔄 Thử lại</button>
+  </div>
+
+  <!-- ERROR STATE -->
+  <div id="error-state" class="error-state" style="display:none;">
+    <div class="empty-icon">⚠️</div>
+    <h2>Có lỗi xảy ra</h2>
+    <p id="error-message"></p>
+    <button class="btn-primary" onclick="loadData(true)">🔄 Thử lại</button>
+  </div>
+
+  <!-- MAIN DASHBOARD -->
+  <div id="dashboard" style="display:none;">
+    
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <img src="logo_akitchen_2.jpg" 
+             alt="A.Kitchen Logo" class="logo" onerror="this.style.display='none'">
+        <div class="header-text">
+          <h1 class="brand-name">A.Kitchen — Siba Food Vietnam</h1>
+          <p class="dashboard-title">Dashboard Đánh Giá Chất Lượng Suất Ăn</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="filter-group">
+          <label>Khoảng thời gian:</label>
+          <select id="filter-period" onchange="onPeriodChange()">
+            <option value="all" selected>Tất cả</option>
+            <option value="today">Hôm nay</option>
+            <option value="7days">7 ngày qua</option>
+            <option value="30days">30 ngày qua</option>
+            <option value="custom">Tuỳ chọn...</option>
+          </select>
+        </div>
+        <div id="custom-date-range" class="custom-range" style="display:none;">
+          <input type="date" id="filter-from" onchange="onCustomDateChange()">
+          <span>→</span>
+          <input type="date" id="filter-to" onchange="onCustomDateChange()">
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-section">
+      <div class="kpi-card">
+        <div class="kpi-icon">📝</div>
+        <div class="kpi-value" id="kpi-total">0</div>
+        <div class="kpi-label">Tổng đánh giá</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">⭐</div>
+        <div class="kpi-value" id="kpi-avg">0</div>
+        <div class="kpi-sublabel">/5</div>
+        <div class="kpi-label">Điểm chất lượng TB</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">😊</div>
+        <div class="kpi-value" id="kpi-happy">0%</div>
+        <div class="kpi-label">Khách hài lòng</div>
+      </div>
+      <div class="kpi-card" id="kpi-trend-card">
+        <div class="kpi-icon" id="kpi-trend-icon">📊</div>
+        <div class="kpi-value" id="kpi-trend">—</div>
+        <div class="kpi-label" id="kpi-trend-label">So với kỳ trước</div>
+      </div>
+    </section>
+
+    <!-- CHARTS ROW -->
+    <section class="charts-section">
+      <div class="chart-col chart-left">
+        <div class="card">
+          <h3 class="card-title">Điểm trung bình theo tiêu chí</h3>
+          <div class="chart-wrapper">
+            <canvas id="chart-tieuchi"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="chart-col chart-right">
+        <div class="card">
+          <h3 class="card-title">Phân bố mức độ hài lòng</h3>
+          <div class="chart-wrapper chart-donut-wrapper">
+            <canvas id="chart-hailong"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TREND LINE CHART -->
+    <section class="trend-section">
+      <div class="card">
+        <h3 class="card-title">Xu hướng điểm chất lượng theo thời gian</h3>
+        <div class="chart-wrapper chart-wide">
+          <canvas id="chart-trend"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHÂN BỔ THEO KHUNG GIỜ -->
+    <section class="trend-section">
+      <div class="card">
+        <h3 class="card-title">🕐 Phân bổ đánh giá theo khung giờ trong ngày</h3>
+        <p class="chart-subtitle" id="peak-hour-info"></p>
+        <div class="chart-wrapper chart-wide">
+          <canvas id="chart-khunggio"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOP/BOTTOM + FEEDBACK -->
+    <section class="bottom-section">
+      <div class="bottom-left">
+        <div class="card mini-card">
+          <h3 class="card-title">🏆 Tiêu chí tốt nhất</h3>
+          <div id="top-tieuchi" class="rank-list"></div>
+        </div>
+        <div class="card mini-card">
+          <h3 class="card-title">⚠️ Tiêu chí cần cải thiện</h3>
+          <div id="bottom-tieuchi" class="rank-list"></div>
+        </div>
+        <div class="card mini-card">
+          <h3 class="card-title">💬 Tỷ lệ khách góp ý</h3>
+          <div id="ty-le-gopy" class="gopy-stats"></div>
+        </div>
+      </div>
+      <div class="bottom-right">
+        <div class="card feedback-card">
+          <h3 class="card-title">💬 Ý kiến khách hàng gần nhất</h3>
+          <div id="feedback-list" class="feedback-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BẢNG CHI TIẾT -->
+    <section class="detail-section">
+      <div class="card">
+        <div class="detail-header" onclick="toggleDetailTable()">
+          <h3 class="card-title" style="margin-bottom:0;">📋 Bảng chi tiết dữ liệu đánh giá</h3>
+          <div class="detail-toggle">
+            <span id="detail-toggle-text">Mở rộng</span>
+            <span id="detail-toggle-icon" class="toggle-icon">▼</span>
+          </div>
+        </div>
+        <div id="detail-content" class="detail-content collapsed">
+          <div class="detail-actions">
+            <button class="btn-export" onclick="exportCSV()">📥 Tải CSV</button>
+            <span class="detail-count" id="detail-count"></span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="detail-table">
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Điểm TB</th>
+                  <th>Hình thức</th>
+                  <th>Mùi vị</th>
+                  <th>Tươi/chín</th>
+                  <th>Khẩu phần</th>
+                  <th>Cân đối</th>
+                  <th>Đủ nóng</th>
+                  <th>Sạch sẽ</th>
+                  <th>Hài lòng</th>
+                  <th>Ý kiến</th>
+                </tr>
+              </thead>
+              <tbody id="detail-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span id="last-updated">Cập nhật: —</span>
+      <button class="btn-refresh" onclick="loadData(true)">🔄 Làm mới dữ liệu</button>
+    </footer>
+    
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

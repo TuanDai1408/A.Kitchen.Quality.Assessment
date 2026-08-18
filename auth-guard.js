@@ -22,7 +22,7 @@
 // ===== CẤU HÌNH — SỬA CHO TỪNG DASHBOARD =====
 const PORTAL_URL = 'https://a-kitchen-dashboard-portal.vercel.app'; // ← URL portal
 const GATEKEEPER_API_URL = 'https://script.google.com/macros/s/AKfycbx4rzDP4ore6ucJaTsGTs5-JKWH6500lB3fS4KPUCinnGTkq5ExrEaiXpUZFv7L8dsN/exec'; // ← URL Gatekeeper API
-const DASHBOARD_NAME = 'A.Kitchen • Đánh Giá Chất Lượng Suất Ăn'; // ← Tên khớp với sheet Permissions
+const DASHBOARD_NAME = 'A.Kitchen • Đánh Giá Chất Lượng Suất Ăn'; // ← Tên khớp với sheet Yêu cầu
 const AUTH_SESSION_KEY = 'dashboard_auth';
 
 // ===== AUTH GUARD — Chạy tự động khi load trang =====
@@ -49,10 +49,10 @@ const AUTH_SESSION_KEY = 'dashboard_auth';
       }
     }
 
-    // Bước 2: Nếu không có token hoặc email → redirect về Portal
+    // Bước 2: Nếu không có token hoặc email → hiện thông báo + link về Portal
     if (!token || !email) {
-      console.log('Auth Guard: Thiếu token/email → redirect về Portal');
-      window.location.href = PORTAL_URL;
+      console.log('Auth Guard: Thiếu token/email → truy cập trực tiếp không hợp lệ');
+      _showAccessDenied('Bạn không có quyền truy cập dashboard này.\nVui lòng truy cập qua Cổng Dashboard để yêu cầu quyền.');
       return;
     }
 
@@ -96,24 +96,27 @@ const AUTH_SESSION_KEY = 'dashboard_auth';
   }
 })();
 
-// Hiện thông báo không có quyền + redirect về Portal
+// Hiện thông báo không có quyền + link về Portal
 function _showAccessDenied(message) {
+  // Ẩn toàn bộ nội dung trang gốc
+  document.body.style.overflow = 'hidden';
+  
   // Tạo overlay che toàn bộ trang
   const overlay = document.createElement('div');
-  overlay.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:system-ui,sans-serif;';
+  overlay.style.cssText = 'position:fixed;inset:0;background:#FBF7EE;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:system-ui,-apple-system,sans-serif;';
   overlay.innerHTML = `
-    <div style="text-align:center;max-width:400px;padding:40px;">
-      <div style="font-size:3rem;margin-bottom:16px;">🔒</div>
-      <h2 style="color:#1F2A22;font-size:1.3rem;margin-bottom:12px;">Không có quyền truy cập</h2>
-      <p style="color:#5a5a5a;font-size:.9rem;line-height:1.6;margin-bottom:24px;">${message}</p>
-      <p style="color:#8a8a8a;font-size:.8rem;">Đang chuyển về Cổng Dashboard trong <span id="_authCountdown">4</span> giây...</p>
-      <a href="${PORTAL_URL}" style="display:inline-block;margin-top:16px;padding:10px 24px;background:#25402F;color:#fff;border-radius:10px;text-decoration:none;font-weight:600;font-size:.85rem;">← Về Cổng Dashboard</a>
+    <div style="text-align:center;max-width:440px;padding:48px 32px;background:#fff;border-radius:20px;box-shadow:0 4px 24px rgba(31,42,34,.12);border:1px solid #E6DFC9;">
+      <div style="font-size:3.5rem;margin-bottom:20px;">🔒</div>
+      <h2 style="color:#1F2A22;font-size:1.4rem;margin-bottom:12px;font-weight:700;">Không có quyền truy cập</h2>
+      <p style="color:#5a5a5a;font-size:.92rem;line-height:1.7;margin-bottom:28px;white-space:pre-line;">${message}</p>
+      <a href="${PORTAL_URL}" style="display:inline-block;padding:14px 32px;background:linear-gradient(135deg,#25402F,#3D6650);color:#F6F1E2;border-radius:12px;text-decoration:none;font-weight:700;font-size:.9rem;box-shadow:0 3px 12px rgba(37,64,47,.25);transition:.15s;">← Về Cổng Dashboard để yêu cầu quyền</a>
+      <p style="color:#8a8a8a;font-size:.78rem;margin-top:20px;">Đang tự động chuyển hướng trong <span id="_authCountdown">5</span> giây...</p>
     </div>
   `;
   document.body.appendChild(overlay);
 
   // Countdown redirect
-  let sec = 4;
+  let sec = 5;
   const countEl = overlay.querySelector('#_authCountdown');
   const timer = setInterval(function() {
     sec--;

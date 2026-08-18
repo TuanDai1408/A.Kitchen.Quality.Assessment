@@ -3,7 +3,6 @@
    A.Kitchen — Siba Food Vietnam
    Frontend logic — fetch() API
    ===================================================== */
-
 // ===== CẤU HÌNH API =====
 const API_URL = 'https://script.google.com/macros/s/AKfycbzrx74CAg43dvVblcp2u6pYzCqLhwGqbz_2fGPb1OUQlzly6k47xpWqSJjyuhgzNzWo/exec';
 const API_TOKEN = 'TRANTUANDAISIBAFOOD';
@@ -47,7 +46,7 @@ function startDashboard() {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-  // Auth guard sẽ gọi startDashboard() — không tự khởi động ở đây
+  startDashboard();
 });
 
 // ==================== DATA LOADING ====================

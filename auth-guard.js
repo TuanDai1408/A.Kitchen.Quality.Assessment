@@ -22,11 +22,11 @@
 // ===== CẤU HÌNH — SỬA CHO TỪNG DASHBOARD =====
 const PORTAL_URL = 'https://a-kitchen-dashboard-portal.vercel.app'; // ← URL portal
 const GATEKEEPER_API_URL = 'https://script.google.com/macros/s/AKfycbx4rzDP4ore6ucJaTsGTs5-JKWH6500lB3fS4KPUCinnGTkq5ExrEaiXpUZFv7L8dsN/exec'; // ← URL Gatekeeper API
-const DASHBOARD_NAME = 'A.Kitchen • Đánh Giá Chất Lượng Suất Ăn'; // ← Tên khớp với sheet Yêu cầu
+const DASHBOARD_NAME = 'A.Kitchen • Đánh Giá Chất Lượng Suất Ăn';
 const AUTH_SESSION_KEY = 'dashboard_auth';
 
-// ===== AUTH GUARD — Chạy tự động khi load trang =====
-(async function authGuard() {
+// ===== AUTH GUARD — Chạy sau khi DOM ready (đảm bảo script.js đã load) =====
+document.addEventListener('DOMContentLoaded', async function() {
   try {
     // Bước 1: Đọc token + email từ URL hoặc sessionStorage
     const urlParams = new URLSearchParams(window.location.search);
@@ -94,7 +94,7 @@ const AUTH_SESSION_KEY = 'dashboard_auth';
     console.log('Auth Guard error:', err);
     _showAccessDenied('Lỗi xác thực: ' + err.message);
   }
-})();
+});
 
 // Hiện thông báo không có quyền + link về Portal
 function _showAccessDenied(message) {

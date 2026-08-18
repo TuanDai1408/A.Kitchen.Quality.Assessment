@@ -36,9 +36,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     // Nếu có trong URL → lưu vào sessionStorage (để F5 không mất)
     if (token && email) {
       sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ token, email }));
-      // Xóa query params khỏi URL (cho sạch, không lộ token trên thanh địa chỉ)
-      const cleanUrl = window.location.origin + window.location.pathname;
-      window.history.replaceState({}, document.title, cleanUrl);
     } else {
       // Thử đọc từ sessionStorage (trường hợp user reload trang)
       const stored = sessionStorage.getItem(AUTH_SESSION_KEY);

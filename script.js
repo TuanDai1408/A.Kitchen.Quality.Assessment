@@ -39,10 +39,15 @@ let chartTrend = null;
 let chartKhungGio = null;
 
 // ==================== INIT ====================
-document.addEventListener('DOMContentLoaded', function() {
+// Auth Guard sẽ gọi startDashboard() sau khi xác thực thành công
+function startDashboard() {
   Chart.register(ChartDataLabels);
   Chart.defaults.plugins.datalabels = { display: false };
   loadData(false);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Auth guard sẽ gọi startDashboard() — không tự khởi động ở đây
 });
 
 // ==================== DATA LOADING ====================
